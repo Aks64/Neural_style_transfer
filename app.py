@@ -57,10 +57,10 @@ def style_transfer(
     content_image, style_image, encoder, decoder, alpha, device
 ):
     content_transform = transforms.Compose(
-        [transforms.Resize(512), transforms.ToTensor()]
+        [transforms.Resize(256), transforms.ToTensor()]
     )
     style_transform = transforms.Compose(
-        [transforms.Resize(512), transforms.ToTensor()]
+        [transforms.Resize(256), transforms.ToTensor()]
     )
 
     content_tensor = content_transform(content_image).unsqueeze(0).to(device)
