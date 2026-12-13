@@ -1,20 +1,23 @@
-import io
 import os
 from PIL import Image
-from flask import Flask, redirect, render_template, request, send_from_directory, url_for
+from flask import Flask, render_template, send_from_directory
 from flask_bootstrap import Bootstrap
 from flask_wtf import FlaskForm
 import torch
 from torchvision import transforms
 from utils.models import Decoder, VGGEncoder
-from utils.utils import adaptive_instance_normalization, calc_mean_std
+from utils.utils import adaptive_instance_normalization
 from werkzeug.utils import secure_filename
 from wtforms import FileField, FloatField, HiddenField, SubmitField
-from wtforms.validators import InputRequired
+
+# Disable autograd globally to save RAM during inference
+torch.set_grad_enabled(False)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'supersecretkey'
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'supersecretkey')
+app.config['UPLOAD_FOLDER'] = os.path.join(BASE_DIR, 'static', 'uploads')
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg'}
 Bootstrap(app)
 
@@ -31,18 +34,24 @@ class UploadForm(FlaskForm):
 
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-encoder = VGGEncoder('vgg_normalised.pth').to(device)
-decoder = Decoder().to(device)
+encoder = None
+decoder = None
 
-# Added map_location=device so it loads cleanly even on CPU
-decoder.load_state_dict(
-    torch.load(
-        r'C:\Users\Asus\OneDrive\Desktop\major_project 2\decoder_epoch_5.pth',
-        map_location=device,
-    )
-)
-encoder.eval()
-decoder.eval()
+
+def get_models():
+    """Lazy-load models on the first request so Render detects the open port immediately."""
+    global encoder, decoder
+    if encoder is None or decoder is None:
+        vgg_path = os.path.join(BASE_DIR, 'vgg_normalised.pth')
+        decoder_path = os.path.join(BASE_DIR, 'decoder_epoch_5.pth')
+
+        encoder = VGGEncoder(vgg_path).to(device)
+        decoder = Decoder().to(device)
+        decoder.load_state_dict(torch.load(decoder_path, map_location=device))
+
+        encoder.eval()
+        decoder.eval()
+    return encoder, decoder
 
 
 def allowed_file(filename):
@@ -128,11 +137,12 @@ def index():
                 app.config['UPLOAD_FOLDER'], style_filename
             )
             try:
+                enc, dec = get_models()
                 content_image = Image.open(content_path).convert('RGB')
                 style_image = Image.open(style_path).convert('RGB')
                 alpha = float(form.alpha.data)
                 stylized_image = style_transfer(
-                    content_image, style_image, encoder, decoder, alpha, device
+                    content_image, style_image, enc, dec, alpha, device
                 )
                 result_filename = 'stylized_' + content_filename
                 result_path = os.path.join(
@@ -165,10 +175,9 @@ def send_image(filename):
 
 @app.route('/examples/<path:filename>')
 def send_example(filename):
-    return send_from_directory('examples', filename)
+    return send_from_directory(os.path.join(BASE_DIR, 'examples'), filename)
 
 
 if __name__ == '__main__':
-    from werkzeug.serving import run_simple
-
-    run_simple('localhost', 5000, app, use_reloader=True, use_debugger=True)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=True)
