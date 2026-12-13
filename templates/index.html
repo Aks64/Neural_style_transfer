@@ -1,0 +1,1068 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NST AI | Neural Style Transfer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b1c;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    background: #6828dd;
+    filter: blur(170px);
+    opacity: .22;
+    top: 10%;
+    left: -200px;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    background: #087fce;
+    filter: blur(170px);
+    opacity: .2;
+    right: -200px;
+    bottom: 0;
+    z-index: -1;
+}
+
+/* NAVBAR */
+
+header {
+    height: 75px;
+    padding: 0 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ffffff18;
+    background: #090d20e8;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(20px);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo i {
+    font-size: 34px;
+    color: #a78bfa;
+    text-shadow: 0 0 20px #a855f7;
+}
+
+.logo h2 {
+    font-size: 22px;
+    background: linear-gradient(90deg,#d946ef,#38bdf8);
+    color: transparent;
+    background-clip: text;
+}
+
+.logo p {
+    font-size: 10px;
+    color: #cbd5e1;
+    margin-top: 3px;
+}
+
+nav {
+    display: flex;
+    gap: 35px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #e2e8f0;
+    font-size: 13px;
+    transition: .3s;
+}
+
+nav a:hover {
+    color: #c084fc;
+}
+
+.header-right {
+    border: 1px solid #a78bfa77;
+    padding: 11px 20px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+/* HERO */
+
+.hero {
+    padding: 50px 8% 35px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 260px;
+}
+
+.hero-content {
+    width: 65%;
+    z-index: 2;
+}
+
+.tag {
+    display: inline-block;
+    background: #9333ea22;
+    border: 1px solid #a855f755;
+    color: #d8b4fe;
+    padding: 9px 17px;
+    border-radius: 30px;
+    font-size: 11px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(35px,4vw,55px);
+    line-height: 1.2;
+    font-weight: 800;
+}
+
+.gradient {
+    background: linear-gradient(90deg,#d946ef,#8b5cf6,#38bdf8);
+    color: transparent;
+    background-clip: text;
+}
+
+.hero p {
+    color: #cbd5e1;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+.features {
+    display: flex;
+    gap: 30px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.feature {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.feature i {
+    background: linear-gradient(135deg,#7c3aed,#2563eb);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 15px #7c3aed88;
+}
+
+/* HERO IMAGE */
+
+.hero-image {
+    position: absolute;
+    right: 3%;
+    top: 0;
+    width: 42%;
+    height: 275px;
+    overflow: hidden;
+    opacity: .8;
+    mask-image: linear-gradient(to right,transparent,black 25%);
+}
+
+.hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* MAIN */
+
+.main {
+    padding: 0 4%;
+}
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 280px;
+    gap: 20px;
+    align-items: center;
+}
+
+/* UPLOAD CARDS */
+
+.upload-card {
+    padding: 20px;
+    border-radius: 20px;
+    background: linear-gradient(135deg,#202c57dd,#11182fdd);
+    border: 1px solid #3b82f699;
+    box-shadow: 0 0 18px #2563eb55,
+                inset 0 0 20px #8b5cf622;
+    transition: .4s;
+}
+
+.upload-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 25px #a855f788;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 17px;
+}
+
+.card-heading i {
+    font-size: 25px;
+    color: #c4b5fd;
+}
+
+.card-heading h3 {
+    font-size: 16px;
+}
+
+.card-heading p {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 4px;
+}
+
+.upload-content {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.preview {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid #8b5cf6;
+}
+
+.drop {
+    height: 120px;
+    border: 2px dashed #64748b;
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    cursor: pointer;
+    transition: .3s;
+    text-align: center;
+    padding: 10px;
+}
+
+.drop:hover {
+    background: #9333ea22;
+    border-color: #c084fc;
+}
+
+.drop i {
+    color: #a78bfa;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.drop h4 {
+    font-size: 11px;
+}
+
+.drop p {
+    color: #94a3b8;
+    font-size: 9px;
+    margin-top: 6px;
+}
+
+.file-input {
+    display: none;
+}
+
+.file-name {
+    font-size: 10px;
+    color: #c4b5fd;
+    margin-top: 10px;
+}
+
+/* GENERATE */
+
+.generate-area {
+    text-align: center;
+}
+
+.generate {
+    width: 100%;
+    padding: 19px 10px;
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    background: linear-gradient(100deg,#7136e8,#b13bea,#df3ddc);
+    background-size: 200%;
+    box-shadow: 0 0 25px #a855f799;
+    cursor: pointer;
+    animation: glow 3s infinite alternate;
+    transition: .3s;
+}
+
+.generate:hover {
+    transform: scale(1.04);
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 12px #9333ea; }
+    to { box-shadow: 0 0 35px #d946ef; }
+}
+
+.generate-area p {
+    font-size: 10px;
+    color: #cbd5e1;
+    margin-top: 15px;
+}
+
+/* ALPHA */
+
+.alpha-card {
+    margin-top: 25px;
+    padding: 18px 22px;
+    border: 1px solid #8b5cf655;
+    background: #171d38dd;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.alpha-card label {
+    font-size: 13px;
+}
+
+.alpha-card input {
+    flex: 1;
+    accent-color: #a855f7;
+    cursor: pointer;
+}
+
+.alpha-card span {
+    color: #c084fc;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* RESULT */
+
+.bottom {
+    display: grid;
+    grid-template-columns: 3fr 1.1fr;
+    gap: 25px;
+    margin-top: 30px;
+    margin-bottom: 35px;
+}
+
+.result-card {
+    padding: 20px;
+    background: linear-gradient(120deg,#172447,#241d49);
+    border: 1px solid #38bdf8;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #0ea5e944;
+}
+
+.result-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    align-items: center;
+}
+
+.result-title h2 {
+    font-size: 17px;
+}
+
+.magic {
+    background: #ffffff16;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+}
+
+.result-content {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 22px;
+    align-items: center;
+}
+
+.result-image {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid #38bdf8;
+    background: #080b1c;
+}
+
+.result-placeholder {
+    height: 200px;
+    border: 1px dashed #64748b;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.result-placeholder i {
+    font-size: 35px;
+    color: #a78bfa;
+    margin-bottom: 10px;
+}
+
+.result-info {
+    padding: 22px;
+    background: #ffffff08;
+    border: 1px solid #ffffff16;
+    border-radius: 16px;
+}
+
+.result-info h3 {
+    color: #34d399;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.result-info p {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+.download {
+    display: inline-block;
+    text-decoration: none;
+    margin-top: 20px;
+    background: linear-gradient(100deg,#7136e8,#c13ee7);
+    padding: 12px 22px;
+    border-radius: 30px;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.download:hover {
+    box-shadow: 0 0 20px #a855f7;
+}
+
+/* HOW IT WORKS */
+
+.how {
+    background: linear-gradient(135deg,#24234c,#101d3a);
+    padding: 22px;
+    border-radius: 18px;
+    border: 1px solid #8b5cf666;
+}
+
+.how h2 {
+    font-size: 17px;
+    margin-bottom: 23px;
+}
+
+.step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 23px;
+}
+
+.number {
+    background: linear-gradient(135deg,#9333ea,#2563eb);
+    min-width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 15px #9333ea88;
+}
+
+.step h4 {
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.step p {
+    font-size: 10px;
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+.signature {
+    color: #d8b4fe;
+    font-family: cursive;
+    font-size: 20px;
+    text-align: center;
+}
+
+/* ERROR */
+
+.error {
+    padding: 15px;
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    background: #7f1d1d33;
+    border-radius: 10px;
+    margin: 20px 0;
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #10152b;
+    border-top: 1px solid #ffffff18;
+    padding: 20px 4%;
+    display: flex;
+    justify-content: space-between;
+    color: #cbd5e1;
+    font-size: 11px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+footer strong {
+    color: #c084fc;
+}
+
+@media(max-width: 950px) {
+    .upload-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .generate-area {
+        grid-column: span 2;
+    }
+
+    .bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-image {
+        opacity: .2;
+    }
+}
+
+@media(max-width: 600px) {
+    nav, .header-right {
+        display: none;
+    }
+
+    .hero-content {
+        width: 100%;
+    }
+
+    .hero-image {
+        display: none;
+    }
+
+    .upload-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .generate-area {
+        grid-column: auto;
+    }
+
+    .result-content {
+        grid-template-columns: 1fr;
+    }
+
+    .alpha-card {
+        flex-wrap: wrap;
+    }
+
+    footer {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <i class="fa-solid fa-brain"></i>
+        <div>
+            <h2>NST AI</h2>
+            <p>Neural Style Transfer</p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#">⌂ Home</a>
+        <a href="#upload">ⓘ About</a>
+        <a href="#how">⚙ How It Works</a>
+        <a href="#footer">✉ Contact</a>
+    </nav>
+
+    <div class="header-right">Made with ❤️ for AI</div>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+
+        <div class="tag">
+            ✨ NEXT GENERATION AI ART GENERATOR
+        </div>
+
+        <h1>
+            Neural <span class="gradient">Style Transfer</span>
+        </h1>
+
+        <p>
+            Turn your photos into masterpieces<br>
+            with the power of AI ✨
+        </p>
+
+        <div class="features">
+            <div class="feature">
+                <i class="fa-solid fa-bolt"></i>
+                Fast Result
+            </div>
+
+            <div class="feature">
+                <i class="fa-solid fa-gem"></i>
+                High Quality Output
+            </div>
+
+            <div class="feature">
+                <i class="fa-solid fa-rocket"></i>
+                Powered by Deep Learning
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1000" alt="Mountain landscape">
+    </div>
+</section>
+
+<main class="main">
+
+<!-- IMPORTANT: Existing Flask form -->
+
+<form method="POST" enctype="multipart/form-data">
+
+    {{ form.hidden_tag() }}
+
+    <div class="upload-grid" id="upload">
+
+        <!-- CONTENT -->
+
+        <div class="upload-card">
+
+            <div class="card-heading">
+                <i class="fa-solid fa-camera"></i>
+                <div>
+                    <h3>Content Image</h3>
+                    <p>Upload your photograph</p>
+                </div>
+            </div>
+
+            <div class="upload-content">
+
+                <img
+                    id="contentPreview"
+                    class="preview"
+                    alt="Content preview"
+                    {% if content_image %}
+                    src="{{ url_for('send_image', filename=content_image) }}"
+                    style="display:block"
+                    {% else %}
+                    style="display:none"
+                    {% endif %}
+                >
+
+                <label class="drop" id="contentDrop">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <h4>Drag & Drop or Click to Upload</h4>
+                    <p>Supports JPG, PNG, JPEG</p>
+
+                    {{ form.content(
+                        class="file-input",
+                        id="contentInput",
+                        accept="image/png,image/jpeg"
+                    ) }}
+                </label>
+
+            </div>
+
+            <p class="file-name" id="contentName">
+                {% if content_image %}
+                    {{ content_image }}
+                {% else %}
+                    No image selected
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- STYLE -->
+
+        <div class="upload-card">
+
+            <div class="card-heading">
+                <i class="fa-solid fa-paintbrush"></i>
+                <div>
+                    <h3>Style Image</h3>
+                    <p>Upload your artwork</p>
+                </div>
+            </div>
+
+            <div class="upload-content">
+
+                <img
+                    id="stylePreview"
+                    class="preview"
+                    alt="Style preview"
+                    {% if style_image %}
+                    src="{{ url_for('send_image', filename=style_image) }}"
+                    style="display:block"
+                    {% else %}
+                    style="display:none"
+                    {% endif %}
+                >
+
+                <label class="drop" id="styleDrop">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <h4>Drag & Drop or Click to Upload</h4>
+                    <p>Supports JPG, PNG, JPEG</p>
+
+                    {{ form.style(
+                        class="file-input",
+                        id="styleInput",
+                        accept="image/png,image/jpeg"
+                    ) }}
+                </label>
+
+            </div>
+
+            <p class="file-name" id="styleName">
+                {% if style_image %}
+                    {{ style_image }}
+                {% else %}
+                    No image selected
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- GENERATE -->
+
+        <div class="generate-area">
+
+            <button type="submit" name="submit" class="generate">
+                ✨ Generate Artwork
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <p>⚡ Powered by PyTorch + AdaIN</p>
+
+        </div>
+
+    </div>
+
+    <!-- ALPHA -->
+
+    <div class="alpha-card">
+
+        <label for="alphaSlider">
+            <i class="fa-solid fa-sliders"></i>
+            Style Strength
+        </label>
+
+        {{ form.alpha(
+            id="alphaSlider",
+            type="range",
+            min="0",
+            max="1",
+            step="0.05",
+            value=form.alpha.data or 1.0
+        ) }}
+
+        <span id="alphaValue">1.00</span>
+
+    </div>
+
+</form>
+
+<!-- ERRORS -->
+
+{% if error %}
+<div class="error">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {{ error }}
+</div>
+{% endif %}
+
+<!-- RESULT -->
+
+<div class="bottom">
+
+    <div class="result-card">
+
+        <div class="result-title">
+            <h2>✨ Your Generated Artwork</h2>
+            <span class="magic">AI Magic ✨</span>
+        </div>
+
+        <div class="result-content">
+
+            <div>
+
+                {% if result_image %}
+
+                    <img
+                        src="{{ url_for('send_image', filename=result_image) }}"
+                        class="result-image"
+                        alt="Generated artwork"
+                    >
+
+                {% else %}
+
+                    <div class="result-placeholder">
+                        <div>
+                            <i class="fa-solid fa-image"></i>
+                            <p>Your artwork will appear here</p>
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="result-info">
+
+                {% if result_image %}
+
+                    <h3>✓ Transformation Complete!</h3>
+
+                    <p>
+                        Your AI-generated masterpiece is ready.
+                        Your content image has been transformed
+                        using Adaptive Instance Normalization.
+                    </p>
+
+                    <a
+                        class="download"
+                        href="{{ url_for('send_image', filename=result_image) }}"
+                        download
+                    >
+                        <i class="fa-solid fa-download"></i>
+                        Download Artwork
+                    </a>
+
+                {% else %}
+
+                    <h3>✦ Ready to Create!</h3>
+
+                    <p>
+                        Upload your content and style images.
+                        Let your trained VGG Encoder and Decoder
+                        transform your photograph into artwork.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HOW IT WORKS -->
+
+    <div class="how" id="how">
+
+        <h2>💡 How It Works?</h2>
+
+        <div class="step">
+            <div class="number">1</div>
+            <div>
+                <h4>Upload Images</h4>
+                <p>Choose your content and style images.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="number">2</div>
+            <div>
+                <h4>Let AI Work</h4>
+                <p>Our VGG Encoder and AdaIN model apply the style.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="number">3</div>
+            <div>
+                <h4>Download Result</h4>
+                <p>Get your artistic masterpiece.</p>
+            </div>
+        </div>
+
+        <div class="signature">
+            Create. Transform. Inspire.
+        </div>
+
+    </div>
+
+</div>
+
+</main>
+
+<footer id="footer">
+    <div>
+        <strong>NST AI</strong> | Neural Style Transfer
+    </div>
+
+    <div>
+        © 2026 NST AI. All rights reserved.
+    </div>
+
+    <div>
+        <i class="fa-brands fa-github"></i>
+        &nbsp;
+        <i class="fa-brands fa-linkedin"></i>
+        &nbsp;
+        <i class="fa-brands fa-youtube"></i>
+    </div>
+</footer>
+
+<script>
+
+// IMAGE PREVIEW
+
+function setupPreview(inputId, previewId, dropId, nameId) {
+
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+    const drop = document.getElementById(dropId);
+    const name = document.getElementById(nameId);
+
+    function showImage(file) {
+
+        if (!file || !file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+
+        drop.style.display = "none";
+
+        name.innerText = "✓ " + file.name;
+    }
+
+    input.addEventListener("change", function() {
+        showImage(this.files[0]);
+    });
+
+    drop.addEventListener("dragover", function(e) {
+        e.preventDefault();
+        drop.style.borderColor = "#c084fc";
+    });
+
+    drop.addEventListener("dragleave", function() {
+        drop.style.borderColor = "#64748b";
+    });
+
+    drop.addEventListener("drop", function(e) {
+
+        e.preventDefault();
+
+        const file = e.dataTransfer.files[0];
+
+        if (file && file.type.startsWith("image/")) {
+
+            const dt = new DataTransfer();
+            dt.items.add(file);
+
+            input.files = dt.files;
+
+            showImage(file);
+        }
+    });
+}
+
+setupPreview(
+    "contentInput",
+    "contentPreview",
+    "contentDrop",
+    "contentName"
+);
+
+setupPreview(
+    "styleInput",
+    "stylePreview",
+    "styleDrop",
+    "styleName"
+);
+
+// ALPHA SLIDER
+
+const alphaSlider = document.getElementById("alphaSlider");
+const alphaValue = document.getElementById("alphaValue");
+
+alphaSlider.addEventListener("input", function() {
+    alphaValue.innerText = Number(this.value).toFixed(2);
+});
+
+// INITIAL ALPHA VALUE
+
+alphaValue.innerText = Number(alphaSlider.value).toFixed(2);
+
+// SUBMIT LOADING ANIMATION
+
+document.querySelector("form").addEventListener("submit", function() {
+
+    const btn = document.querySelector(".generate");
+
+    btn.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Generating Artwork...';
+
+    btn.disabled = true;
+});
+
+</script>
+
+</body>
+</html>

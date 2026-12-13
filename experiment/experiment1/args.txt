@@ -1,0 +1,19 @@
+content_dir:C:\Users\Asus\OneDrive\Desktop\major_project 2\content_data
+style_dir:C:\Users\Asus\OneDrive\Desktop\major_project 2\style_data
+vgg:C:\Users\Asus\OneDrive\Desktop\major_project 2\vgg_normalised.pth
+experiment:experiment1
+batch_size:5
+final_size:256
+content_size:512
+style_size:512
+crop:True
+lr:0.0001
+lr_decay:5e-05
+epochs:5
+content_weight:1.0
+style_weight:1.0
+log_interval:1
+save_interval:2
+resume:False
+decoder_path:None
+optimizer_path:None
